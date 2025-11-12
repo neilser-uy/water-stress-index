@@ -4,6 +4,19 @@ verify_ssl = true
 name = "pypi"
 
 [packages]
+pyyaml = "*"
+joblib = "*"
+numpy = "*"
+pandas = "*"
+scikit-learn = "*"
+matplotlib = "*"
+xarray = "*"
+earthengine-api = "*"
+geemap = "*"
+jupyter = "*"
+notebook = "*"
+rasterio = "*"
+geopandas = "*"
 
 [dev-packages]
 
