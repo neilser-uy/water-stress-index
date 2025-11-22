@@ -1,26 +1,17 @@
 
 import ee
 import json
-import logging
 from pathlib import Path
-
-LOG = logging.getLogger(__name__)
 
 def initialize_gee(service_account=None, key_path=None):
     if service_account and key_path:
         creds = ee.ServiceAccountCredentials(service_account, key_path)
         ee.Initialize(creds)
-        LOG.info("EE initialized with service account")
-        return
-    try:
+    else:
         ee.Initialize()
-        LOG.info("EE initialized with user credentials")
-    except Exception:
-        ee.Authenticate()
-        ee.Initialize()
-        LOG.info("Authenticated interactively and initialized")
 
 def geojson_to_ee_geometry(path):
+
     p = Path(path)
     if not p.exists():
         raise FileNotFoundError(f"GeoJSON not found: {path}")
@@ -40,3 +31,96 @@ def prepare_collection(aoi, start, end, cloud_perc=60):
            .filterDate(start, end)
            .filter(ee.Filter.lt('CLOUDY_PIXEL_PERCENTAGE', cloud_perc)))
     return col
+
+# --- máscara SCL: devuelve máscara booleana (1 para píxel "bueno") ---
+def mask_scl(image):
+    band_names = image.bandNames()
+    has_scl = ee.Algorithms.If(band_names.contains('SCL'), True, False)
+
+    def _mask_by_scl(img):
+        scl = img.select('SCL')
+        good = scl.eq(4).Or(scl.eq(5)).Or(scl.eq(6)).Or(scl.eq(7))
+        return good.rename('scl_mask')
+
+    mask = ee.Image(ee.Algorithms.If(has_scl, _mask_by_scl(image), ee.Image.constant(1).rename('scl_mask')))
+    return mask
+
+# --- obtener imagen de probabilidad de nube acorde a la fecha/tile ---
+def get_cloud_probability_image(image):
+
+    image = ee.Image(image)
+    date = ee.Date(image.get('system:time_start'))
+
+    cprob_coll = (ee.ImageCollection('COPERNICUS/S2_CLOUD_PROBABILITY')
+                  .filterDate(date, date.advance(1, 'day'))
+                  .filterBounds(image.geometry()))
+    first = cprob_coll.first()
+    fallback = ee.Image.constant(0).rename('probability')
+    cprob = ee.Image(ee.Algorithms.If(first, first, fallback))
+    has_prob = ee.List(cprob.bandNames()).contains('probability')
+    cprob = ee.Image(ee.Algorithms.If(has_prob, cprob.select('probability'), fallback))
+    return ee.Image(cprob)
+
+# --- construcción de máscara de nube dilatada según bins de probabilidad ---
+def variable_dilate_from_prob(prob_image, bins=None, kernel_shape='circle'):
+
+    if bins is None:
+        bins = [(0, 35, 0), (35, 70, 10), (70, 100, 20)]
+    prob_img = ee.Image(prob_image)
+    fallback = ee.Image.constant(0).rename('probability')
+    has_prob = ee.List(prob_img.bandNames()).contains('probability')
+    prob = ee.Image(ee.Algorithms.If(has_prob, prob_img.select('probability'), fallback))
+    prob = prob.unmask(0)
+    prob = prob.where(prob.lt(0), 0).where(prob.gt(100), 100)
+    masks = []
+    for (lower, upper, radius) in bins:
+        if lower == 0:
+            mask_bin = prob.lte(upper)
+        else:
+            mask_bin = prob.gt(lower).And(prob.lte(upper))
+        mask_bin = mask_bin.rename('mask_bin')
+        if radius is None or radius <= 0:
+            dilated = mask_bin
+        else:
+            if kernel_shape == 'circle':
+                dilated = mask_bin.focal_max(radius, 'meters')
+            elif kernel_shape == 'square':
+                kernel = ee.Kernel.square(radius, units='meters')
+                dilated = mask_bin.reduceNeighborhood(reducer=ee.Reducer.max(), kernel=kernel)
+            else:
+                dilated = mask_bin.focal_max(radius, 'meters')
+        masks.append(dilated)
+    masks_coll = ee.ImageCollection(masks)
+    combined = masks_coll.max()
+    combined = combined.gt(0).rename('cloud_prob_dilated')
+    return ee.Image(combined)
+
+
+# --- máscara final por probabilidad con dilatación variable ---
+def mask_cloudprob_variable(image, bins=None):
+
+    cprob = get_cloud_probability_image(image)
+    dilated_cloud = variable_dilate_from_prob(cprob, bins=bins)
+    good_mask = dilated_cloud.eq(0).rename('prob_good_mask')
+    return good_mask
+
+# --- combinar máscaras y producir imagen enmascarada (sin shadow) ---
+def mask_s2_sr(image, bins=None, kernel_shape='circle'):
+
+    img = ee.Image(image)
+    if bins is None:
+        bins = [(0,35,0), (35,70,10), (70,100,20)]
+    scl_mask = mask_scl(img)
+    prob_good_mask = mask_cloudprob_variable(img, bins=bins)
+    combined = scl_mask.And(prob_good_mask).rename('combined_mask')
+    masked = img.updateMask(combined)
+    return masked
+
+# --- añadir índices (NDVI, NDWI) ---
+def add_indices(image):
+    img = ee.Image(image).float()
+    ndvi = img.normalizedDifference(['B8', 'B4']).rename('NDVI')
+    ndwi = img.normalizedDifference(['B3', 'B11']).rename('NDWI')
+    return img.addBands([ndvi, ndwi]).copyProperties(img, ['system:time_start'])
+
+
