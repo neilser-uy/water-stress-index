@@ -45,7 +45,7 @@ def mask_scl(image):
     mask = ee.Image(ee.Algorithms.If(has_scl, _mask_by_scl(image), ee.Image.constant(1).rename('scl_mask')))
     return mask
 
-# --- obtener imagen de probabilidad de nube acorde a la fecha/tile ---
+# --- obtener imagen de probabilidad de nube acorde a la fecha/aoi ---
 def get_cloud_probability_image(image):
 
     image = ee.Image(image)
@@ -117,10 +117,60 @@ def mask_s2_sr(image, bins=None, kernel_shape='circle'):
     return masked
 
 # --- añadir índices (NDVI, NDWI) ---
-def add_indices(image):
-    img = ee.Image(image).float()
-    ndvi = img.normalizedDifference(['B8', 'B4']).rename('NDVI')
-    ndwi = img.normalizedDifference(['B3', 'B11']).rename('NDWI')
-    return img.addBands([ndvi, ndwi]).copyProperties(img, ['system:time_start'])
+def add_indices(image, scale_to_reflectance=True):
+    """
+    Añade índices espectrales comunes para monitoreo de vegetación y estrés hídrico
+    usando Sentinel-2 SR.
+
+    Índices añadidos:
+      NDVI, GNDVI, EVI, SAVI, NDMI, MSI, NDWI_McFeeters, NBR
+
+    Se aplican protecciones contra división por cero usando clamp() o where(),
+    garantizando estabilidad numérica.
+
+    scale_to_reflectance:
+        Si True, divide las bandas originales por 10000 (reflectancia 0–1).
+    """
+    
+    img = ee.Image(image).copyProperties(image, ['system:time_start'])
+
+    if scale_to_reflectance:
+        img = img.divide(10000.0)
+
+    blue  = img.select('B2')
+    green = img.select('B3')
+    red   = img.select('B4')
+    nir   = img.select('B8')
+    swir1 = img.select('B11')
+    swir2 = img.select('B12')
+
+    # Evitar divisiones inestables
+    eps = 1e-6   # pequeño valor numérico seguro
+
+    ndvi_den = nir.add(red).clamp(eps, 1e6)
+    ndvi = nir.subtract(red).divide(ndvi_den).rename('NDVI')
+    gndvi_den = nir.add(green).clamp(eps, 1e6)
+    gndvi = nir.subtract(green).divide(gndvi_den).rename('GNDVI')
+    evi_den = nir.add(red.multiply(6))\
+                 .subtract(blue.multiply(7.5))\
+                 .add(1)\
+                 .clamp(eps, 1e6)
+    evi = nir.subtract(red).multiply(2.5).divide(evi_den).rename('EVI')
+    L = 0.5
+    savi_den = nir.add(red).add(L).clamp(eps, 1e6)
+    savi = nir.subtract(red).multiply(1+L).divide(savi_den).rename('SAVI')
+    ndmi_den = nir.add(swir1).clamp(eps, 1e6)
+    ndmi = nir.subtract(swir1).divide(ndmi_den).rename('NDMI')
+    msi = swir1.divide(nir.clamp(eps, 1e6)).rename('MSI')
+    ndwi_mcf_den = green.add(nir).clamp(eps, 1e6)
+    ndwi_mcf = green.subtract(nir).divide(ndwi_mcf_den).rename('NDWI_McFeeters')
+    nbr_den = nir.add(swir2).clamp(eps, 1e6)
+    nbr = nir.subtract(swir2).divide(nbr_den).rename('NBR')
+
+    out = img.addBands([
+        ndvi, gndvi, evi, savi, ndmi, msi, ndwi_mcf, nbr
+    ]).copyProperties(img, ['system:time_start'])
+
+    return out
 
 

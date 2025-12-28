@@ -1,2 +1,5 @@
 # Ignore desktop.ini files
 desktop.ini
+
+# Ignore Google Cloud service account key files
+water-stress-476720-ee67450e54ad.json
