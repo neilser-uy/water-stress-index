@@ -17,6 +17,7 @@ jupyter = "*"
 notebook = "*"
 rasterio = "*"
 geopandas = "*"
+python-dotenv = "*"
 
 [dev-packages]
 
