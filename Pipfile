@@ -18,6 +18,7 @@ notebook = "*"
 rasterio = "*"
 geopandas = "*"
 python-dotenv = "*"
+requests = "*"
 
 [dev-packages]
 
