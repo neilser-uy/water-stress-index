@@ -22,6 +22,8 @@ DEFAULT_CLOUD_PERC = int(os.getenv('GEE_CLOUD_PERCENTAGE', '60'))
 DEFAULT_SCALE = int(os.getenv('GEE_SCALE', '10'))
 GEE_SERVICE_ACCOUNT = os.getenv('GEE_SERVICE_ACCOUNT')
 GEE_KEY_PATH = os.getenv('GEE_KEY_PATH')
+DEBUG_GEE_METADATA = os.getenv('DEBUG_GEE_METADATA', 'false').strip().lower() in ('1', 'true', 'yes', 'on')
+DEBUG_GEE_METADATA_SAMPLE = int(os.getenv('DEBUG_GEE_METADATA_SAMPLE', '8'))
 
 
 def initialize_gee(service_account: Optional[str] = None, key_path: Optional[str] = None) -> None:
@@ -126,6 +128,76 @@ def prepare_collection(
     return col
 
 
+def log_collection_metadata_checkpoint(
+    col: ee.ImageCollection,
+    stage: str,
+    sample_size: Optional[int] = None,
+) -> None:
+    """Registra estado de metadata crítica en una muestra de imágenes.
+
+    Diseñado para diagnóstico profesional fuera de funciones map().
+    """
+    if not DEBUG_GEE_METADATA:
+        return
+
+    n = sample_size if sample_size is not None else DEBUG_GEE_METADATA_SAMPLE
+    n = max(1, n)
+
+    try:
+        size = int(col.size().getInfo())
+    except Exception as exc:
+        logger.warning(f"[META-DEBUG:{stage}] No se pudo obtener tamaño de colección: {exc}")
+        return
+
+    if size == 0:
+        logger.info(f"[META-DEBUG:{stage}] Colección vacía")
+        return
+
+    limit = min(size, n)
+    logger.info(f"[META-DEBUG:{stage}] Revisando {limit}/{size} imágenes")
+
+    sample_list = col.limit(limit).toList(limit)
+    missing_time = 0
+
+    for idx in range(limit):
+        img = ee.Image(sample_list.get(idx))
+        try:
+            system_index = img.get('system:index').getInfo()
+        except Exception:
+            system_index = None
+
+        try:
+            system_id = img.get('system:id').getInfo()
+        except Exception:
+            system_id = None
+
+        try:
+            time_start = img.get('system:time_start').getInfo()
+        except Exception:
+            time_start = None
+
+        has_time_start = time_start is not None
+        if not has_time_start:
+            missing_time += 1
+
+        logger.info(
+            "[META-DEBUG:%s] #%d index=%s id=%s has_time_start=%s time_start=%s",
+            stage,
+            idx + 1,
+            system_index,
+            system_id,
+            has_time_start,
+            time_start,
+        )
+
+    logger.info(
+        "[META-DEBUG:%s] Resumen: missing system:time_start = %d/%d",
+        stage,
+        missing_time,
+        limit,
+    )
+
+
 def mask_scl(image: ee.Image) -> ee.Image:
     """Crea máscara usando la banda SCL."""
     band_names = image.bandNames()
@@ -178,7 +250,7 @@ def variable_dilate_from_prob(
         raise ValueError(f"kernel_shape must be 'circle' or 'square', got: {kernel_shape}")
 
     if bins is None:
-        bins = [(0, 35, 0), (35, 70, 10), (70, 100, 20)]
+        bins = [(60, 80, 10), (80, 100, 20)]
 
     logger.debug(f"Dilating cloud mask with {len(bins)} bins, kernel: {kernel_shape}")
 
@@ -244,27 +316,28 @@ def mask_s2_sr(
     img = ee.Image(image)
 
     if bins is None:
-        bins = [(0, 35, 0), (35, 70, 10), (70, 100, 20)]
+        bins = [(60, 80, 10), (80, 100, 20)]
 
     scl_mask = mask_scl(img)
     prob_good_mask = mask_cloudprob_variable(img, bins=bins)
     combined = scl_mask.And(prob_good_mask).rename('combined_mask')
     masked = img.updateMask(combined)
 
-    # Asegurar retorno como ee.Image
-    return ee.Image(masked)
+    masked = ee.Image(masked.copyProperties(img))
+
+    return masked
 
 
 def add_indices(image: ee.Image, scale_to_reflectance: bool = True) -> ee.Image:
     """Añade índices espectrales para monitoreo de vegetación y estrés hídrico."""
-    logger.debug("Adding spectral indices to image")
-
     try:
-        img = ee.Image(image)
+        source = ee.Image(image)  # referencia al original para preservar metadata
     except Exception as exc:
         raise TypeError("add_indices expects an ee.Image") from exc
 
-    img = img.toFloat()
+    logger.debug("Adding spectral indices to image")
+
+    img = source.toFloat()
     if scale_to_reflectance:
         img = img.divide(10000.0)
 
@@ -304,8 +377,10 @@ def add_indices(image: ee.Image, scale_to_reflectance: bool = True) -> ee.Image:
     out = img.addBands([
         ndvi, gndvi, evi, savi, ndmi, msi, ndwi_mcf, nbr
     ])
-    # copyProperties devuelve Element; recasteamos a Image
-    out = ee.Image(out.copyProperties(img, ['system:time_start']))
+    # Copiar propiedades no-system desde el original, luego fijar system:time_start
+    # explícitamente porque copyProperties() excluye propiedades system:* por defecto en GEE
+    out = ee.Image(out.copyProperties(source))
+    out = out.set('system:time_start', source.get('system:time_start'))
 
     logger.debug("Successfully added 8 spectral indices")
     return out

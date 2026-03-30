@@ -2,7 +2,12 @@ import logging
 from typing import List, Dict, Sequence
 import ee
 
-from .fetch_gee import prepare_collection, mask_s2_sr, add_indices
+from .fetch_gee import (
+    prepare_collection,
+    mask_s2_sr,
+    add_indices,
+    log_collection_metadata_checkpoint,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -24,8 +29,14 @@ def s2_indices_timeseries(
 
     Returns list of dicts with keys: date + each requested index name.
     """
-    col = prepare_collection(aoi=aoi, start=start, end=end, cloud_perc=cloud_perc)
-    col = col.map(mask_s2_sr).map(add_indices)
+    raw_col = prepare_collection(aoi=aoi, start=start, end=end, cloud_perc=cloud_perc)
+    log_collection_metadata_checkpoint(raw_col, stage='raw_collection')
+
+    masked_col = raw_col.map(mask_s2_sr)
+    log_collection_metadata_checkpoint(masked_col, stage='after_mask_s2_sr')
+
+    col = masked_col.map(add_indices)
+    log_collection_metadata_checkpoint(col, stage='after_add_indices')
 
     def _to_feature(img: ee.Image):
         date = img.date().format('YYYY-MM-dd')
