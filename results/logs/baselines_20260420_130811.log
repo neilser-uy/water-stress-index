@@ -1,0 +1,73 @@
+2026-04-20 13:08:11,740 - baselines - INFO - Logging configurado para baselines
+2026-04-20 13:08:11,743 - baselines - INFO - Archivo de log: results\logs\baselines_20260420_130811.log
+2026-04-20 13:08:11,746 - baselines - INFO - ======================================================================
+2026-04-20 13:08:11,748 - baselines - INFO - EXPERIMENTO BASELINE v1.0
+2026-04-20 13:08:11,750 - baselines - INFO - ======================================================================
+2026-04-20 13:08:11,756 - baselines - INFO - Cargando windows.npz: results\datasets\preprocessed\windows.npz
+2026-04-20 13:08:11,966 - baselines - INFO - Shapes cargados: X(1529, 30, 9), y(1529, 7, 1)
+2026-04-20 13:08:11,970 - baselines - INFO - Rango de end_dates: 2020-02-02 00:00:00 a 2026-03-21 00:00:00
+2026-04-20 13:08:11,971 - baselines - INFO - Split temporal: train<=2024-06-30, val<=2025-06-30, test>2025-06-30
+2026-04-20 13:08:11,977 - baselines - INFO - Split realizado: train=1151, val=266, test=112
+2026-04-20 13:08:11,978 - baselines - INFO - 
+--- BASELINE 1: PERSISTENCIA ---
+2026-04-20 13:08:11,997 - baselines - INFO - MAE global: 0.760099
+2026-04-20 13:08:11,998 - baselines - INFO - RMSE global: 0.832187
+2026-04-20 13:08:11,999 - baselines - INFO -   MAE horizonte 1: 0.762456
+2026-04-20 13:08:12,001 - baselines - INFO -   MAE horizonte 2: 0.761111
+2026-04-20 13:08:12,001 - baselines - INFO -   MAE horizonte 3: 0.759457
+2026-04-20 13:08:12,002 - baselines - INFO -   MAE horizonte 4: 0.758931
+2026-04-20 13:08:12,003 - baselines - INFO -   MAE horizonte 5: 0.758642
+2026-04-20 13:08:12,004 - baselines - INFO -   MAE horizonte 6: 0.759124
+2026-04-20 13:08:12,004 - baselines - INFO -   MAE horizonte 7: 0.760974
+2026-04-20 13:08:12,013 - baselines - INFO - MAE global: 1.094193
+2026-04-20 13:08:12,013 - baselines - INFO - RMSE global: 1.292509
+2026-04-20 13:08:12,013 - baselines - INFO -   MAE horizonte 1: 1.088789
+2026-04-20 13:08:12,019 - baselines - INFO -   MAE horizonte 2: 1.089507
+2026-04-20 13:08:12,020 - baselines - INFO -   MAE horizonte 3: 1.089886
+2026-04-20 13:08:12,021 - baselines - INFO -   MAE horizonte 4: 1.093624
+2026-04-20 13:08:12,031 - baselines - INFO -   MAE horizonte 5: 1.094223
+2026-04-20 13:08:12,031 - baselines - INFO -   MAE horizonte 6: 1.099833
+2026-04-20 13:08:12,032 - baselines - INFO -   MAE horizonte 7: 1.103493
+2026-04-20 13:08:16,744 - baselines - INFO - Gráfico guardado: results\baselines\persistencia_predictions.png
+2026-04-20 13:08:16,759 - baselines - INFO - 
+--- BASELINE 2: SEASONAL NAIVE 7 DÍAS ---
+2026-04-20 13:08:16,769 - baselines - INFO - MAE global: 0.743605
+2026-04-20 13:08:16,770 - baselines - INFO - RMSE global: 0.819526
+2026-04-20 13:08:16,771 - baselines - INFO -   MAE horizonte 1: 0.740444
+2026-04-20 13:08:16,771 - baselines - INFO -   MAE horizonte 2: 0.740479
+2026-04-20 13:08:16,772 - baselines - INFO -   MAE horizonte 3: 0.741160
+2026-04-20 13:08:16,772 - baselines - INFO -   MAE horizonte 4: 0.743159
+2026-04-20 13:08:16,773 - baselines - INFO -   MAE horizonte 5: 0.744854
+2026-04-20 13:08:16,774 - baselines - INFO -   MAE horizonte 6: 0.746955
+2026-04-20 13:08:16,774 - baselines - INFO -   MAE horizonte 7: 0.748187
+2026-04-20 13:08:16,781 - baselines - INFO - MAE global: 1.114802
+2026-04-20 13:08:16,781 - baselines - INFO - RMSE global: 1.312401
+2026-04-20 13:08:16,783 - baselines - INFO -   MAE horizonte 1: 1.111199
+2026-04-20 13:08:16,783 - baselines - INFO -   MAE horizonte 2: 1.112313
+2026-04-20 13:08:16,784 - baselines - INFO -   MAE horizonte 3: 1.113670
+2026-04-20 13:08:16,784 - baselines - INFO -   MAE horizonte 4: 1.117571
+2026-04-20 13:08:16,785 - baselines - INFO -   MAE horizonte 5: 1.117023
+2026-04-20 13:08:16,785 - baselines - INFO -   MAE horizonte 6: 1.116127
+2026-04-20 13:08:16,786 - baselines - INFO -   MAE horizonte 7: 1.115715
+2026-04-20 13:08:19,680 - baselines - INFO - Gráfico guardado: results\baselines\seasonal_naive_7_predictions.png
+2026-04-20 13:08:19,718 - baselines - INFO - 
+--- TABLA COMPARATIVA ---
+2026-04-20 13:08:19,748 - baselines - INFO - 
+Tabla de resultados:
+        Baseline Split  MAE_global  RMSE_global   MAE_H1   MAE_H2   MAE_H3   MAE_H4   MAE_H5   MAE_H6   MAE_H7
+    Persistencia   Val    0.760099     0.832187 0.762456 0.761111 0.759457 0.758931 0.758642 0.759124 0.760974
+    Persistencia  Test    1.094193     1.292509 1.088789 1.089507 1.089886 1.093624 1.094223 1.099833 1.103493
+Seasonal_Naive_7   Val    0.743605     0.819526 0.740444 0.740479 0.741160 0.743159 0.744854 0.746955 0.748187
+Seasonal_Naive_7  Test    1.114802     1.312401 1.111199 1.112313 1.113670 1.117571 1.117023 1.116127 1.115715
+2026-04-20 13:08:19,768 - baselines - INFO - Tabla guardada: results\baselines\baseline_results.csv
+2026-04-20 13:08:19,769 - baselines - INFO - 
+======================================================================
+2026-04-20 13:08:19,771 - baselines - INFO - RESUMEN Y RECOMENDACIÓN
+2026-04-20 13:08:19,772 - baselines - INFO - ======================================================================
+2026-04-20 13:08:19,773 - baselines - INFO - Baseline de referencia oficial para esta tesis: Persistencia
+2026-04-20 13:08:19,773 - baselines - INFO - MAE en test: 1.094193
+2026-04-20 13:08:19,773 - baselines - INFO - Recomendación: Los modelos profundos deben superar MAE=1.094193 en test
+2026-04-20 13:08:19,773 - baselines - INFO - 
+======================================================================
+2026-04-20 13:08:19,782 - baselines - INFO - EXPERIMENTO BASELINE COMPLETADO
+2026-04-20 13:08:19,783 - baselines - INFO - ======================================================================

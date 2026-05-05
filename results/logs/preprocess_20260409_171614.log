@@ -1,0 +1,17 @@
+2026-04-09 17:16:14,162 - preprocess_runner - INFO - Logging configurado para preprocess
+2026-04-09 17:16:14,162 - preprocess_runner - INFO - Archivo de log: results\logs\preprocess_20260409_171614.log
+2026-04-09 17:16:14,162 - preprocess_runner - INFO - Cargando CSV: results\datasets\water_stress_dataset.csv
+2026-04-09 17:16:14,601 - preprocess_runner - INFO - Calculando target WSI con percentiles historicos estacionales...
+2026-04-09 17:16:14,601 - preprocess_runner - INFO - Politica de faltantes WSI: climate_fallback=True
+2026-04-09 17:16:14,624 - preprocess_runner - INFO - Calculating seasonal percentiles with +- 7 days (fallback +- 14).
+2026-04-09 17:16:14,891 - preprocess_runner - INFO - WSI computed. valid=1491/1491 (100.00%), full=1102, fallback=389, missing=0, p_low=0.60, p_high=0.80, gamma=2.00, delta=2.00, deficit_scale=1.00, lambda_excess=0.50, alpha=0.40, climate_fallback=True
+2026-04-09 17:16:14,941 - preprocess_runner - INFO - CSV enriquecido con WSI guardado: results\datasets\preprocessed\dataset_with_wsi.csv
+2026-04-09 17:16:14,941 - preprocess_runner - INFO - Filas cargadas: 1491
+2026-04-09 17:16:14,964 - preprocess_runner - INFO - Imputacion satelital aplicada: sat_cols=8, impute_limit=7, dias_con_algun_relleno=355
+2026-04-09 17:16:14,970 - preprocess_runner - INFO - Dias marcados como imputados/fallback en features satelitales: 389/1491 (26.09%)
+2026-04-09 17:16:14,970 - preprocess_runner - INFO - Estandarizando columnas de features...
+2026-04-09 17:16:15,042 - preprocess_runner - INFO - CSV estandarizado guardado: results\datasets\preprocessed\dataset_standardized.csv
+2026-04-09 17:16:15,045 - preprocess_runner - INFO - Scalers guardados en: results\datasets\preprocessed
+2026-04-09 17:16:15,045 - preprocess_runner - INFO - Construyendo ventanas: input_len=30, pred_len=1, step=1
+2026-04-09 17:16:15,133 - preprocess_runner - INFO - Ventanas generadas correctamente: X(666, 30, 9), y(666, 1, 1)
+2026-04-09 17:16:15,134 - preprocess_runner - INFO - Preprocesamiento completado.

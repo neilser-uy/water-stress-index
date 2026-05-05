@@ -1,0 +1,14 @@
+2026-04-05 16:51:37,602 - preprocess_runner - INFO - Logging configurado para preprocess
+2026-04-05 16:51:37,602 - preprocess_runner - INFO - Archivo de log: results\logs\preprocess_20260405_165137.log
+2026-04-05 16:51:37,602 - preprocess_runner - INFO - Cargando CSV: results\datasets\water_stress_dataset.csv
+2026-04-05 16:51:37,694 - preprocess_runner - INFO - Calculando target WSI con percentiles historicos estacionales...
+2026-04-05 16:51:37,704 - preprocess_runner - INFO - Calculating seasonal percentiles with +- 7 days (fallback +- 14).
+2026-04-05 16:51:37,946 - preprocess_runner - INFO - WSI computed. valid=1102/1491 (73.91%), p_low=0.60, p_high=0.80, gamma=2.00, delta=2.00, deficit_scale=1.00, lambda_excess=0.50, alpha=0.40
+2026-04-05 16:51:38,016 - preprocess_runner - INFO - CSV enriquecido con WSI guardado: results\datasets\preprocessed\dataset_with_wsi.csv
+2026-04-05 16:51:38,017 - preprocess_runner - INFO - Filas cargadas: 1491
+2026-04-05 16:51:38,017 - preprocess_runner - INFO - Estandarizando columnas de features...
+2026-04-05 16:51:38,072 - preprocess_runner - INFO - CSV estandarizado guardado: results\datasets\preprocessed\dataset_standardized.csv
+2026-04-05 16:51:38,072 - preprocess_runner - INFO - Scalers guardados en: results\datasets\preprocessed
+2026-04-05 16:51:38,072 - preprocess_runner - INFO - Construyendo ventanas: input_len=30, pred_len=1, step=1
+2026-04-05 16:51:38,122 - preprocess_runner - INFO - Ventanas generadas correctamente: X(96, 30, 9), y(96, 1, 1)
+2026-04-05 16:51:38,122 - preprocess_runner - INFO - Preprocesamiento completado.

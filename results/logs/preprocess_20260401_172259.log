@@ -1,0 +1,10 @@
+2026-04-01 17:22:59,262 - preprocess_runner - INFO - Logging configurado para preprocess
+2026-04-01 17:22:59,262 - preprocess_runner - INFO - Archivo de log: results\logs\preprocess_20260401_172259.log
+2026-04-01 17:22:59,262 - preprocess_runner - INFO - Cargando CSV: results\datasets\water_stress_dataset.csv
+2026-04-01 17:22:59,738 - preprocess_runner - INFO - Filas cargadas: 1491
+2026-04-01 17:22:59,738 - preprocess_runner - INFO - Estandarizando columnas de features...
+2026-04-01 17:22:59,798 - preprocess_runner - INFO - CSV estandarizado guardado: results\datasets\preprocessed\dataset_standardized.csv
+2026-04-01 17:22:59,798 - preprocess_runner - INFO - Scalers guardados en: results\datasets\preprocessed
+2026-04-01 17:22:59,798 - preprocess_runner - INFO - Construyendo ventanas: input_len=30, pred_len=1, step=1
+2026-04-01 17:22:59,838 - preprocess_runner - INFO - Ventanas generadas correctamente: X(96, 30, 9), y(96, 1, 1)
+2026-04-01 17:22:59,838 - preprocess_runner - INFO - Preprocesamiento completado.

@@ -1,0 +1,104 @@
+2026-04-11 01:25:14,880 - src.utils.logging_config - INFO - Logging centralizado configurado
+2026-04-11 01:25:14,880 - src.utils.logging_config - INFO - Archivo de log: results\logs\pipeline_20260411_012514.log
+2026-04-11 01:25:14,896 - src.utils.logging_config - INFO - 
+2026-04-11 01:25:14,948 - src.utils.logging_config - INFO - 
+2026-04-11 01:25:14,948 - src.utils.logging_config - INFO - === Validando Entorno ===
+2026-04-11 01:25:14,998 - src.utils.logging_config - WARNING -    Considera empezar con 3-6 meses para pruebas.
+2026-04-11 01:25:15,015 - src.utils.logging_config - INFO - === Validación Completada ===
+
+2026-04-11 01:25:15,015 - src.utils.logging_config - INFO - ======================================================================
+2026-04-11 01:25:15,015 - src.utils.logging_config - INFO - PASO 1: GENERANDO DATASET HISTÓRICO
+2026-04-11 01:25:15,015 - src.utils.logging_config - INFO - ======================================================================
+2026-04-11 01:25:15,027 - src.utils.logging_config - INFO - AOI: data/raw/aoi.geojson
+2026-04-11 01:25:15,028 - src.utils.logging_config - INFO - Parámetros:
+2026-04-11 01:25:15,028 - src.utils.logging_config - INFO -   - Cloud percentage: 60%
+2026-04-11 01:25:15,028 - src.utils.logging_config - INFO -   - S2 scale: 10m
+2026-04-11 01:25:15,028 - src.utils.logging_config - INFO -   - CHIRPS scale: 1000m
+2026-04-11 01:25:15,031 - src.utils.logging_config - INFO - 
+2026-04-11 01:25:15,031 - src.utils.logging_config - INFO - Iniciando descarga de datos...
+2026-04-11 01:25:15,038 - src.utils.logging_config - INFO -    - Tamaño del AOI
+2026-04-11 01:25:15,040 - src.utils.logging_config - INFO -    - Periodo temporal
+2026-04-11 01:25:15,041 - src.utils.logging_config - INFO -    - Velocidad de internet
+2026-04-11 01:25:15,041 - src.utils.logging_config - INFO -    - Carga de servidores de GEE
+2026-04-11 01:25:15,042 - src.utils.logging_config - INFO - 
+2026-04-11 01:25:15,042 - src.data.fetch_gee - INFO - Initializing GEE with service account: water-stress-476720@appspot.gserviceaccount.com
+2026-04-11 01:25:20,114 - googleapiclient.http - WARNING - Invalid JSON content from response: b'<!DOCTYPE html>\n<html lang=en>\n  <meta charset=utf-8>\n  <meta name=viewport content="initial-scale=1, minimum-scale=1, width=device-width">\n  <title>Error 403 (Forbidden)!!1</title>\n  <style>\n    *{margin:0;padding:0}html,code{font:15px/22px arial,sans-serif}html{background:#fff;color:#222;padding:15px}body{margin:7% auto 0;max-width:390px;min-height:180px;padding:30px 0 15px}* > body{background:url(//www.google.com/images/errors/robot.png) 100% 5px no-repeat;padding-right:205px}p{margin:11px 0 22px;overflow:hidden}ins{color:#777;text-decoration:none}a img{border:0}@media screen and (max-width:772px){body{background:none;margin-top:0;max-width:none;padding-right:0}}#logo{background:url(//www.google.com/images/branding/googlelogo/1x/googlelogo_color_150x54dp.png) no-repeat;margin-left:-5px}@media only screen and (min-resolution:192dpi){#logo{background:url(//www.google.com/images/branding/googlelogo/2x/googlelogo_color_150x54dp.png) no-repeat 0% 0%/100% 100%;-moz-border-image:url(//www.google.com/images/branding/googlelogo/2x/googlelogo_color_150x54dp.png) 0}}@media only screen and (-webkit-min-device-pixel-ratio:2){#logo{background:url(//www.google.com/images/branding/googlelogo/2x/googlelogo_color_150x54dp.png) no-repeat;-webkit-background-size:100% 100%}}#logo{display:inline-block;height:54px;width:150px}\n  </style>\n  <a href=//www.google.com/><span id=logo aria-label=Google></span></a>\n  <p><b>403.</b> <ins>That\xe2\x80\x99s an error.</ins>\n  <p>Your client does not have permission to get URL <code>/v1/projects/earthengine-legacy/algorithms</code> from this server.  <ins>That\xe2\x80\x99s all we know.</ins>\n'
+2026-04-11 01:25:20,141 - src.data.fetch_gee - ERROR - Failed to initialize GEE: Ok
+2026-04-11 01:25:20,141 - src.utils.logging_config - ERROR - 
+2026-04-11 01:25:20,142 - src.utils.logging_config - ERROR - ======================================================================
+2026-04-11 01:25:20,403 - src.utils.logging_config - ERROR - ======================================================================
+2026-04-11 01:25:20,408 - src.utils.logging_config - ERROR - Tipo: EEException
+2026-04-11 01:25:20,409 - src.utils.logging_config - ERROR - Mensaje: Ok
+2026-04-11 01:25:20,410 - src.utils.logging_config - ERROR - 
+2026-04-11 01:25:20,411 - src.utils.logging_config - ERROR - Posibles causas:
+2026-04-11 01:25:20,411 - src.utils.logging_config - ERROR -   1. Credenciales de GEE inválidas o expiradas
+2026-04-11 01:25:20,412 - src.utils.logging_config - ERROR -   2. AOI demasiado grande (reducir área o periodo)
+2026-04-11 01:25:20,416 - src.utils.logging_config - ERROR -   3. Sin conexión a internet
+2026-04-11 01:25:20,425 - src.utils.logging_config - ERROR -   4. Timeout de Google Earth Engine
+2026-04-11 01:25:20,425 - src.utils.logging_config - ERROR - 
+2026-04-11 01:25:20,426 - src.utils.logging_config - ERROR - Soluciones sugeridas:
+2026-04-11 01:25:20,426 - src.utils.logging_config - ERROR -   - Verificar archivo .env y credenciales
+2026-04-11 01:25:20,426 - src.utils.logging_config - ERROR -   - Reducir periodo temporal (ej. 3 meses)
+2026-04-11 01:25:20,426 - src.utils.logging_config - ERROR -   - Verificar conexión a internet
+2026-04-11 01:25:20,426 - src.utils.logging_config - ERROR -   - Reintentar en unos minutos
+2026-04-11 01:25:20,431 - src.utils.logging_config - ERROR - 
+2026-04-11 01:25:20,462 - src.utils.logging_config - ERROR - Error inesperado en el pipeline:
+Traceback (most recent call last):
+  File "C:\Users\Neiser\.virtualenvs\water-stress-xchqZ29V\Lib\site-packages\ee\data.py", line 349, in _execute_cloud_call
+    return call.execute(num_retries=num_retries)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Neiser\.virtualenvs\water-stress-xchqZ29V\Lib\site-packages\googleapiclient\_helpers.py", line 130, in positional_wrapper
+    return wrapped(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Neiser\.virtualenvs\water-stress-xchqZ29V\Lib\site-packages\googleapiclient\http.py", line 938, in execute
+    raise HttpError(resp, content, uri=self.uri)
+googleapiclient.errors.HttpError: <HttpError 403 when requesting https://earthengine.googleapis.com/v1/projects/earthengine-legacy/algorithms?prettyPrint=false&alt=json returned "Ok". Details: "<!DOCTYPE html>
+<html lang=en>
+  <meta charset=utf-8>
+  <meta name=viewport content="initial-scale=1, minimum-scale=1, width=device-width">
+  <title>Error 403 (Forbidden)!!1</title>
+  <style>
+    *{margin:0;padding:0}html,code{font:15px/22px arial,sans-serif}html{background:#fff;color:#222;padding:15px}body{margin:7% auto 0;max-width:390px;min-height:180px;padding:30px 0 15px}* > body{background:url(//www.google.com/images/errors/robot.png) 100% 5px no-repeat;padding-right:205px}p{margin:11px 0 22px;overflow:hidden}ins{color:#777;text-decoration:none}a img{border:0}@media screen and (max-width:772px){body{background:none;margin-top:0;max-width:none;padding-right:0}}#logo{background:url(//www.google.com/images/branding/googlelogo/1x/googlelogo_color_150x54dp.png) no-repeat;margin-left:-5px}@media only screen and (min-resolution:192dpi){#logo{background:url(//www.google.com/images/branding/googlelogo/2x/googlelogo_color_150x54dp.png) no-repeat 0% 0%/100% 100%;-moz-border-image:url(//www.google.com/images/branding/googlelogo/2x/googlelogo_color_150x54dp.png) 0}}@media only screen and (-webkit-min-device-pixel-ratio:2){#logo{background:url(//www.google.com/images/branding/googlelogo/2x/googlelogo_color_150x54dp.png) no-repeat;-webkit-background-size:100% 100%}}#logo{display:inline-block;height:54px;width:150px}
+  </style>
+  <a href=//www.google.com/><span id=logo aria-label=Google></span></a>
+  <p><b>403.</b> <ins>That’s an error.</ins>
+  <p>Your client does not have permission to get URL <code>/v1/projects/earthengine-legacy/algorithms</code> from this server.  <ins>That’s all we know.</ins>
+">
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Neilser\Tesis de Diploma\water-stress\scripts\generate_dataset.py", line 393, in main
+    step1_generate_historical(logger)
+  File "D:\Neilser\Tesis de Diploma\water-stress\scripts\generate_dataset.py", line 191, in step1_generate_historical
+    csv_path = build_and_save_dataset(
+               ^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Neilser\Tesis de Diploma\water-stress\src\pipeline\dataset.py", line 29, in build_and_save_dataset
+    initialize_gee()
+  File "D:\Neilser\Tesis de Diploma\water-stress\src\data\fetch_gee.py", line 40, in initialize_gee
+    ee.Initialize(creds)
+  File "C:\Users\Neiser\.virtualenvs\water-stress-xchqZ29V\Lib\site-packages\ee\_utils.py", line 39, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Neiser\.virtualenvs\water-stress-xchqZ29V\Lib\site-packages\ee\__init__.py", line 233, in Initialize
+    raise e
+  File "C:\Users\Neiser\.virtualenvs\water-stress-xchqZ29V\Lib\site-packages\ee\__init__.py", line 215, in Initialize
+    ApiFunction.initialize()
+  File "C:\Users\Neiser\.virtualenvs\water-stress-xchqZ29V\Lib\site-packages\ee\apifunction.py", line 163, in initialize
+    signatures = data.getAlgorithms()
+                 ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Neiser\.virtualenvs\water-stress-xchqZ29V\Lib\site-packages\ee\data.py", line 1439, in getAlgorithms
+    return _cloud_api_utils.convert_algorithms(_execute_cloud_call(call))
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Neiser\.virtualenvs\water-stress-xchqZ29V\Lib\site-packages\ee\data.py", line 351, in _execute_cloud_call
+    raise _translate_cloud_exception(e)  # pylint: disable=raise-missing-from
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ee.ee_exception.EEException: Ok
+2026-04-11 01:25:20,513 - src.utils.logging_config - INFO - 
+2026-04-11 01:25:20,537 - src.utils.logging_config - INFO - ======================================================================
+2026-04-11 01:25:20,537 - src.utils.logging_config - INFO - REPORTE FINAL
+2026-04-11 01:25:20,559 - src.utils.logging_config - INFO - ======================================================================
+2026-04-11 01:25:20,573 - src.utils.logging_config - ERROR - 
+2026-04-11 01:25:20,573 - src.utils.logging_config - ERROR - Revisa los logs arriba para ver el error específico.
+2026-04-11 01:25:20,573 - src.utils.logging_config - ERROR - Si necesitas ayuda, adjunta el archivo de log completo.
+2026-04-11 01:25:20,577 - src.utils.logging_config - INFO - ======================================================================

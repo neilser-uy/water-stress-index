@@ -1,0 +1,28 @@
+2026-04-23 16:06:49,413 - preprocess_runner - INFO - Logging configurado para preprocess
+2026-04-23 16:06:49,413 - preprocess_runner - INFO - Archivo de log: results\logs\preprocess_20260423_160649.log
+2026-04-23 16:06:49,413 - preprocess_runner - INFO - Cargando CSV: results\datasets\water_stress_dataset.csv
+2026-04-23 16:06:49,443 - preprocess_runner - INFO - Calculando target WSI con politica de regimen unico y reconstruccion de huecos cortos...
+2026-04-23 16:06:49,444 - preprocess_runner - INFO - Politica de faltantes WSI: sin WSI=C_P fallback, max_gap_reconstruccion=5
+2026-04-23 16:06:49,468 - preprocess_runner - INFO - Calculating seasonal percentiles with +- 7 days (fallback +- 14).
+2026-04-23 16:06:49,964 - preprocess_runner - INFO - WSI computed. valid=1883/2279 (82.62%), observed=1757, reconstructed=126, missing_long_gap=396, p_low=0.60, p_high=0.80, gamma=2.00, delta=2.00, deficit_scale=1.00, lambda_excess=0.50, alpha=0.40, target_gap_limit_days=5
+2026-04-23 16:06:50,055 - preprocess_runner - INFO - CSV enriquecido con WSI guardado: results\datasets\preprocessed\dataset_with_wsi.csv
+2026-04-23 16:06:50,056 - preprocess_runner - INFO - Filas cargadas: 2279
+2026-04-23 16:06:50,057 - preprocess_runner - INFO - Split temporal anti-leakage: train<=2024-01-01, val<=2025-01-01, test>2025-01-01
+2026-04-23 16:06:50,064 - preprocess_runner - INFO - Filas por split: train=1462 val=366 test=451
+2026-04-23 16:06:50,065 - preprocess_runner - INFO - Imputando features (train): forward-only, limit=7
+2026-04-23 16:06:50,085 - preprocess_runner - INFO - Imputacion satelital aplicada: sat_cols=8, impute_limit=7, dias_con_algun_relleno=212
+2026-04-23 16:06:50,088 - preprocess_runner - INFO - Imputando features (val): forward-only, limit=7
+2026-04-23 16:06:50,151 - preprocess_runner - INFO - Imputacion satelital aplicada: sat_cols=8, impute_limit=7, dias_con_algun_relleno=64
+2026-04-23 16:06:50,151 - preprocess_runner - INFO - Imputando features (test): forward-only, limit=7
+2026-04-23 16:06:50,172 - preprocess_runner - INFO - Imputacion satelital aplicada: sat_cols=8, impute_limit=7, dias_con_algun_relleno=96
+2026-04-23 16:06:50,176 - preprocess_runner - INFO - Estandarizando sin leakage: fit scaler SOLO en TRAIN; transform en VAL/TEST.
+2026-04-23 16:06:50,216 - preprocess_runner - INFO - Dias marcados como imputados/reconstruidos en features satelitales: 372/2279 (16.32%)
+2026-04-23 16:06:50,218 - preprocess_runner - INFO - Dias validos para target (observed + reconstructed_short_gap): 1883/2279 (82.62%)
+2026-04-23 16:06:50,406 - preprocess_runner - INFO - CSV estandarizado guardado: results\datasets\preprocessed\dataset_standardized.csv
+2026-04-23 16:06:50,428 - preprocess_runner - INFO - Scalers guardados en: results\datasets\preprocessed
+2026-04-23 16:06:50,453 - preprocess_runner - INFO - Construyendo ventanas: input_len=30, pred_len=7, step=1
+2026-04-23 16:06:50,573 - preprocess_runner - INFO - Ventanas aceptadas (train): 707
+2026-04-23 16:06:50,582 - preprocess_runner - INFO - Ventanas aceptadas (val): 143
+2026-04-23 16:06:50,592 - preprocess_runner - INFO - Ventanas aceptadas (test): 68
+2026-04-23 16:06:50,605 - preprocess_runner - INFO - Ventanas generadas correctamente: X(918, 30, 9), y(918, 7, 1)
+2026-04-23 16:06:50,606 - preprocess_runner - INFO - Preprocesamiento completado.

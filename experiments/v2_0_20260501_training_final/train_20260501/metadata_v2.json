@@ -1,0 +1,8 @@
+{
+  "tipo": "V2_actual_V1_plus_forecast",
+  "mae_test": 0.155,
+  "rmse_test": 0.2,
+  "parámetros": 34007,
+  "timestamp_creación": "2026-05-02T02:41:11.186338",
+  "nota": "Modelo actual abierto en Colab"
+}

@@ -19,6 +19,7 @@ rasterio = "*"
 geopandas = "*"
 python-dotenv = "*"
 requests = "*"
+tensorflow = "==2.17.1"
 
 [dev-packages]
 

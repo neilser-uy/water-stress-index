@@ -32,8 +32,8 @@ from src.pipeline.dataset import build_and_save_dataset, extend_with_forecast_an
 # =============================================================================
 
 # Periodo temporal (ajusta según tu necesidad)
-START_DATE = '2022-01-01'  # Fecha inicio
-END_DATE = '2026-01-31'    # Fecha fin
+START_DATE = '2020-01-01'  # Fecha inicio
+END_DATE = '2026-03-31'    # Fecha fin
 
 # Archivos de entrada
 AOI_GEOJSON = 'data/raw/aoi.geojson'

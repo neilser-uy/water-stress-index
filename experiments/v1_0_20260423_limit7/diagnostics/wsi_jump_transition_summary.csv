@@ -1,0 +1,5 @@
+source_transition,count,abrupt_rate,mean_abs_delta
+observed -> reconstructed_short_gap,63,0.07936507936507936,0.04036512361347014
+observed -> observed,1693,0.05020673360897814,0.03561993777207725
+reconstructed_short_gap -> reconstructed_short_gap,63,0.047619047619047616,0.029558033930732964
+reconstructed_short_gap -> observed,63,0.031746031746031744,0.03128574459315065

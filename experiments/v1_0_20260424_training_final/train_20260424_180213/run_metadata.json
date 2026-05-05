@@ -1,0 +1,8 @@
+{
+  "run_id": "train_20260424_180213",
+  "created_at": "2026-04-24T18:47:25.752129",
+  "model_folder": "hybrid_residual_main",
+  "baseline_mae_test": 0.08072701096534729,
+  "hybrid_mae_test": 0.08287093043327332,
+  "hybrid_rmse_test": 0.11020330580611752
+}

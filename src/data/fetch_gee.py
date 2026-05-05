@@ -33,6 +33,7 @@ def initialize_gee(service_account: Optional[str] = None, key_path: Optional[str
         key = key_path or GEE_KEY_PATH
 
         if account and key:
+            key = str(key)
             if not Path(key).exists():
                 raise FileNotFoundError(f"GEE key file not found: {key}")
             logger.info(f"Initializing GEE with service account: {account}")

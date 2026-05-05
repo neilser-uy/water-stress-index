@@ -1,0 +1,24 @@
+{
+  "run_date": "2026-04-27",
+  "anchor_date": "2026-03-27",
+  "anchor_age_days": 31,
+  "mode": "non_operational",
+  "confidence": "low",
+  "model_path": "experiments/v1_0_20260424_training_final/train_20260424_180213/hybrid_residual_main/cnn1d_gru_residual.keras",
+  "input_csv": "experiments/v1_0_20260423_limit7/preprocessed/dataset_standardized.csv",
+  "feature_cols": [
+    "NDVI",
+    "GNDVI",
+    "EVI",
+    "SAVI",
+    "NDMI",
+    "MSI",
+    "NDWI_McFeeters",
+    "NBR",
+    "precipitation_mm"
+  ],
+  "input_len": 30,
+  "horizon": 7,
+  "persistence_base": 0.5871710526315789,
+  "output_forecast_csv": "results/inference/local_inference_v1_20260427_161351/forecast_7d.csv"
+}

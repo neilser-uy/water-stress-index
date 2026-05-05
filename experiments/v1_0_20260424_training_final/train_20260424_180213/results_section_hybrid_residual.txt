@@ -1,0 +1,18 @@
+RESULTADOS DEL MODELO HÍBRIDO CNN1D+GRU RESIDUAL
+
+Se implementó y evaluó un modelo híbrido CNN1D+GRU para pronóstico multihorizonte (7 días) del índice WSI,
+utilizando un esquema temporal congelado y comparación contra baseline de persistencia.
+
+El modelo híbrido directo no superó el baseline, por lo que se adoptó una formulación residual:
+predicción final = persistencia + corrección residual.
+
+En test, el modelo híbrido residual alcanzó:
+MAE = 0.08287093
+RMSE = 0.11020331
+
+El baseline de persistencia fue:
+MAE = 0.08072701
+RMSE = 0.10716230
+
+Por tanto, el modelo híbrido residual resultó competitivo y cercano al baseline, pero no logró superarlo
+en el error global de test.

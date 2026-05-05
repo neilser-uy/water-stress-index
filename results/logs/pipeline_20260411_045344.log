@@ -1,0 +1,100 @@
+2026-04-11 04:53:44,612 - src.utils.logging_config - INFO - Logging centralizado configurado
+2026-04-11 04:53:44,612 - src.utils.logging_config - INFO - Archivo de log: results\logs\pipeline_20260411_045344.log
+2026-04-11 04:53:44,612 - src.utils.logging_config - INFO - 
+2026-04-11 04:53:44,651 - src.utils.logging_config - INFO - 
+2026-04-11 04:53:44,652 - src.utils.logging_config - INFO - === Validando Entorno ===
+2026-04-11 04:53:44,678 - src.utils.logging_config - WARNING -    Considera empezar con 3-6 meses para pruebas.
+2026-04-11 04:53:44,685 - src.utils.logging_config - INFO - === Validación Completada ===
+
+2026-04-11 04:53:44,685 - src.utils.logging_config - INFO - ======================================================================
+2026-04-11 04:53:44,686 - src.utils.logging_config - INFO - PASO 1: GENERANDO DATASET HISTÓRICO
+2026-04-11 04:53:44,687 - src.utils.logging_config - INFO - ======================================================================
+2026-04-11 04:53:44,696 - src.utils.logging_config - INFO - AOI: data/raw/aoi.geojson
+2026-04-11 04:53:44,697 - src.utils.logging_config - INFO - Parámetros:
+2026-04-11 04:53:44,697 - src.utils.logging_config - INFO -   - Cloud percentage: 60%
+2026-04-11 04:53:44,698 - src.utils.logging_config - INFO -   - S2 scale: 10m
+2026-04-11 04:53:44,699 - src.utils.logging_config - INFO -   - CHIRPS scale: 1000m
+2026-04-11 04:53:44,699 - src.utils.logging_config - INFO - 
+2026-04-11 04:53:44,699 - src.utils.logging_config - INFO - Iniciando descarga de datos...
+2026-04-11 04:53:44,706 - src.utils.logging_config - INFO -    - Tamaño del AOI
+2026-04-11 04:53:44,706 - src.utils.logging_config - INFO -    - Periodo temporal
+2026-04-11 04:53:44,706 - src.utils.logging_config - INFO -    - Velocidad de internet
+2026-04-11 04:53:44,706 - src.utils.logging_config - INFO -    - Carga de servidores de GEE
+2026-04-11 04:53:44,706 - src.utils.logging_config - INFO - 
+2026-04-11 04:53:44,706 - src.data.fetch_gee - INFO - Initializing GEE with service account: water-stress-476720@appspot.gserviceaccount.com
+2026-04-11 04:53:50,303 - src.data.fetch_gee - INFO - GEE initialized successfully
+2026-04-11 04:53:50,303 - src.data.fetch_gee - INFO - Loading GeoJSON from: data/raw/aoi.geojson
+2026-04-11 04:53:50,319 - src.data.fetch_gee - INFO - Successfully loaded geometry with 1 feature(s)
+2026-04-11 04:53:50,319 - src.data.fetch_gee - INFO - Preparing collection: 2020-01-01 to 2026-03-31, cloud < 60%
+2026-04-11 04:53:51,150 - src.data.fetch_gee - INFO - Collection contains 372 images
+2026-04-11 04:54:07,542 - src.data.timeseries - INFO - S2 indices timeseries length: 372 for 8 indices
+2026-04-11 04:54:10,041 - src.data.climate - INFO - CHIRPS timeseries length: 2251
+2026-04-11 04:54:10,056 - src.pipeline.dataset - WARNING - Detected 2 duplicate S2 date rows; aggregating by daily mean before merge.
+2026-04-11 04:54:10,099 - src.pipeline.dataset - WARNING - S2 observation gap detected: max_gap=45 days exceeds gap_limit=7. Gaps >7 days will remain NaN after interpolation.
+2026-04-11 04:54:10,162 - src.pipeline.dataset - INFO - Dataset saved: results\datasets\water_stress_dataset.csv (rows=2279)
+2026-04-11 04:54:10,163 - src.utils.logging_config - INFO - 
+2026-04-11 04:54:10,164 - src.utils.logging_config - INFO - ======================================================================
+2026-04-11 04:54:10,170 - src.utils.logging_config - INFO - ======================================================================
+2026-04-11 04:54:10,170 - src.utils.logging_config - INFO - CSV generado: results\datasets\water_stress_dataset.csv
+2026-04-11 04:54:10,171 - src.utils.logging_config - INFO - Tiempo transcurrido: 25.5 segundos (0.4 minutos)
+2026-04-11 04:54:10,171 - src.utils.logging_config - INFO - 
+2026-04-11 04:54:10,204 - src.utils.logging_config - INFO - Estadísticas del CSV generado:
+2026-04-11 04:54:10,204 - src.utils.logging_config - INFO -   - Filas (días): 2279
+2026-04-11 04:54:10,204 - src.utils.logging_config - INFO -   - Columnas: 10
+2026-04-11 04:54:10,204 - src.utils.logging_config - INFO -   - Columnas: ['date', 'NDVI', 'GNDVI', 'EVI', 'SAVI', 'NDMI', 'MSI', 'NDWI_McFeeters', 'NBR', 'precipitation_mm']
+2026-04-11 04:54:10,218 - src.utils.logging_config - INFO - [PASO 1 / HISTÓRICO] Chequeo de calidad (filas=2279)
+2026-04-11 04:54:10,220 - src.utils.logging_config - INFO - [PASO 1 / HISTÓRICO] Cobertura S2 (>=1 índice no nulo): 1757/2279 (77.10%)
+2026-04-11 04:54:10,221 - src.utils.logging_config - INFO - [PASO 1 / HISTÓRICO] Cobertura CHIRPS precipitation_mm: 2279/2279 (100.00%)
+2026-04-11 04:54:10,222 - src.utils.logging_config - INFO - 
+2026-04-11 04:54:10,222 - src.utils.logging_config - INFO - ======================================================================
+2026-04-11 04:54:10,223 - src.utils.logging_config - INFO - PASO 2: EXTENDIENDO CON PRONÓSTICO
+2026-04-11 04:54:10,223 - src.utils.logging_config - INFO - ======================================================================
+2026-04-11 04:54:10,224 - src.utils.logging_config - INFO - CSV base: results\datasets\water_stress_dataset.csv
+2026-04-11 04:54:10,225 - src.utils.logging_config - INFO - Obteniendo pronóstico de Open-Meteo...
+2026-04-11 04:54:10,225 - src.utils.logging_config - INFO - 
+2026-04-11 04:54:10,235 - src.data.fetch_gee - INFO - Initializing GEE with service account: water-stress-476720@appspot.gserviceaccount.com
+2026-04-11 04:54:11,345 - src.data.fetch_gee - INFO - GEE initialized successfully
+2026-04-11 04:54:11,345 - src.data.fetch_gee - INFO - Loading GeoJSON from: data/raw/aoi.geojson
+2026-04-11 04:54:11,345 - src.data.fetch_gee - INFO - Successfully loaded geometry with 1 feature(s)
+2026-04-11 04:54:11,745 - src.data.forecast - INFO - Fetching Open-Meteo forecast: https://api.open-meteo.com/v1/forecast?latitude=23.00646796268927&longitude=-82.16536300494917&daily=precipitation_sum,temperature_2m_max,temperature_2m_min,windspeed_10m_max&timezone=auto&start_date=2026-04-11&end_date=2026-04-18
+2026-04-11 04:54:13,541 - src.data.forecast - INFO - Open-Meteo forecast length: 8
+2026-04-11 04:54:13,601 - src.pipeline.dataset - INFO - Forecast-extended dataset saved: results\datasets\water_stress_dataset_with_forecast.csv (rows=2287)
+2026-04-11 04:54:13,602 - src.utils.logging_config - INFO - 
+2026-04-11 04:54:13,602 - src.utils.logging_config - INFO - ======================================================================
+2026-04-11 04:54:13,608 - src.utils.logging_config - INFO - ======================================================================
+2026-04-11 04:54:13,609 - src.utils.logging_config - INFO - CSV extendido generado: results\datasets\water_stress_dataset_with_forecast.csv
+2026-04-11 04:54:13,609 - src.utils.logging_config - INFO - Tiempo transcurrido: 3.4 segundos
+2026-04-11 04:54:13,610 - src.utils.logging_config - INFO - 
+2026-04-11 04:54:13,635 - src.utils.logging_config - INFO - Estadísticas del CSV extendido:
+2026-04-11 04:54:13,635 - src.utils.logging_config - INFO -   - Filas totales: 2287
+2026-04-11 04:54:13,635 - src.utils.logging_config - INFO -   - Columnas: 14
+2026-04-11 04:54:13,635 - src.utils.logging_config - INFO -   - Filas históricas: 1757
+2026-04-11 04:54:13,635 - src.utils.logging_config - INFO -   - Filas de pronóstico: 530
+2026-04-11 04:54:13,663 - src.utils.logging_config - INFO - [PASO 2 / EXTENDIDO] Chequeo de calidad (filas=2287)
+2026-04-11 04:54:13,665 - src.utils.logging_config - INFO - [PASO 2 / EXTENDIDO] Cobertura S2 (>=1 índice no nulo): 1757/2287 (76.83%)
+2026-04-11 04:54:13,666 - src.utils.logging_config - INFO - [PASO 2 / EXTENDIDO] Cobertura CHIRPS precipitation_mm: 2279/2287 (99.65%)
+2026-04-11 04:54:13,668 - src.utils.logging_config - INFO - [PASO 2 / EXTENDIDO] Cobertura forecast (>=1 variable no nula): 8/2287 (0.35%)
+2026-04-11 04:54:13,669 - src.utils.logging_config - INFO - 
+2026-04-11 04:54:13,671 - src.utils.logging_config - INFO - 
+2026-04-11 04:54:13,672 - src.utils.logging_config - INFO - ======================================================================
+2026-04-11 04:54:13,673 - src.utils.logging_config - INFO - REPORTE FINAL
+2026-04-11 04:54:13,673 - src.utils.logging_config - INFO - ======================================================================
+2026-04-11 04:54:13,682 - src.utils.logging_config - INFO - 
+2026-04-11 04:54:13,682 - src.utils.logging_config - INFO - Archivos generados:
+2026-04-11 04:54:13,683 - src.utils.logging_config - INFO -   1. CSV histórico: results\datasets\water_stress_dataset.csv
+2026-04-11 04:54:13,683 - src.utils.logging_config - INFO -      - Contiene: S2 indices + CHIRPS precipitation
+2026-04-11 04:54:13,684 - src.utils.logging_config - INFO -      - Uso: Entrenamiento del modelo
+2026-04-11 04:54:13,684 - src.utils.logging_config - INFO - 
+2026-04-11 04:54:13,685 - src.utils.logging_config - INFO -   2. CSV extendido: results\datasets\water_stress_dataset_with_forecast.csv
+2026-04-11 04:54:13,685 - src.utils.logging_config - INFO -      - Contiene: Histórico + pronóstico Open-Meteo
+2026-04-11 04:54:13,686 - src.utils.logging_config - INFO -      - Uso: Predicción operacional
+2026-04-11 04:54:13,686 - src.utils.logging_config - INFO - 
+2026-04-11 04:54:13,687 - src.utils.logging_config - INFO - Próximos pasos:
+2026-04-11 04:54:13,689 - src.utils.logging_config - INFO -   1. Inspeccionar los CSVs generados
+2026-04-11 04:54:13,690 - src.utils.logging_config - INFO -   2. Ejecutar análisis exploratorio
+2026-04-11 04:54:13,691 - src.utils.logging_config - INFO -   3. Validar preprocesamiento
+2026-04-11 04:54:13,691 - src.utils.logging_config - INFO - 
+2026-04-11 04:54:13,692 - src.utils.logging_config - INFO - Scripts sugeridos:
+2026-04-11 04:54:13,692 - src.utils.logging_config - INFO -   - scripts/inspect_dataset.py (crear)
+2026-04-11 04:54:13,694 - src.utils.logging_config - INFO -   - scripts/test_preprocess.py (crear)
+2026-04-11 04:54:13,694 - src.utils.logging_config - INFO - ======================================================================

@@ -1,0 +1,36 @@
+{
+  "experiment_id": "v1_0_20260423_limit7",
+  "created_at": "2026-04-23T17:59:05-04:00",
+  "thesis_version": "1.0",
+  "freeze_purpose": "Snapshot inmutable pre-entrenamiento",
+  "source_root": "results/",
+  "policy": {
+    "feature_impute_limit": 7,
+    "target_max_reconstruction_gap_days": 5,
+    "split_train_end": "2024-01-01",
+    "split_val_end": "2025-01-01",
+    "split_test_start": "2025-01-02"
+  },
+  "dataset_summary": {
+    "rows_total": 2279,
+    "windows_shape_X": "(918, 30, 9)",
+    "windows_shape_y": "(918, 7, 1)",
+    "split_windows": {
+      "train": 707,
+      "val": 143,
+      "test": 68
+    }
+  },
+  "baseline_summary": {
+    "persistence_test_mae": 0.08072701096534729,
+    "persistence_test_rmse": 0.10716229633901304,
+    "seasonal_naive_7_test_mae": 0.13633747398853302,
+    "seasonal_naive_7_test_rmse": 0.16776489484751916,
+    "official_reference": "Persistencia"
+  },
+  "logs_used": [
+    "preprocess_20260423_160649.log",
+    "baselines_20260423_160832.log",
+    "data_quality_pretraining_20260423_160852.log"
+  ]
+}

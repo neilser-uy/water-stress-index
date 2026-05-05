@@ -1,0 +1,29 @@
+ANALISIS DE SALTOS WSI Y FUENTE
+============================================================
+Filas analizadas (con WSI valido): 1882
+Saltos abruptos detectados: 95 (5.05%)
+
+Umbrales de salto (abs_delta_wsi):
+- q95: 0.130622
+- q99: 0.273053
+- mediana: 0.017308
+- MAD: 0.012723
+- thr_mad3: 0.073895
+- thr_hybrid: 0.130622
+- Umbral seleccionado (hybrid): 0.130622
+
+Asociacion con variables de interes (abrupt_rate_true vs abrupt_rate_false):
+- reconstructed_today: 6.35% vs 4.95%; RR=1.282; OR=1.369; z=0.691; p~0.489709
+- reconstructed_related: 5.29% vs 5.02%; RR=1.054; OR=1.100; z=0.161; p~0.872089
+- source_changed: 5.56% vs 5.01%; RR=1.109; OR=1.183; z=0.270; p~0.787542
+- transition_to_focus: 7.94% vs 4.95%; RR=1.604; OR=1.797; z=1.065; p~0.286754
+- transition_from_focus: 3.17% vs 5.11%; RR=0.621; OR=0.751; z=-0.691; p~0.489696
+- sat_missing_today: NA vs 5.05%; RR=NA; OR=NA; z=NA; p~NA
+- sat_missing_related: NA vs 5.05%; RR=NA; OR=NA; z=NA; p~NA
+
+Interpretacion rapida:
+- RR > 1 implica mayor probabilidad de salto abrupto en el grupo TRUE.
+- p aproximado pequeno sugiere asociacion no aleatoria (aproximacion normal).
+- Validar tambien magnitud practica del efecto, no solo p-value.
+
+Esquema detectado: etiqueta foco='reconstructed_short_gap' (columnas reconstructed_today, reconstructed_related).

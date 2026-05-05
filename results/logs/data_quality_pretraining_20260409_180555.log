@@ -1,0 +1,32 @@
+2026-04-09 18:05:55,706 - data_quality_pretraining - INFO - Logging configurado: results\logs\data_quality_pretraining_20260409_180555.log
+2026-04-09 18:05:55,706 - data_quality_pretraining - INFO - Leyendo dataset: results\datasets\preprocessed\dataset_with_wsi.csv
+2026-04-09 18:05:55,754 - data_quality_pretraining - INFO - Filas dataset: 1491
+2026-04-09 18:05:55,754 - data_quality_pretraining - INFO - Missing date: 0/1491 (0.00%)
+2026-04-09 18:05:55,754 - data_quality_pretraining - INFO - Missing NDVI: 389/1491 (26.09%)
+2026-04-09 18:05:55,754 - data_quality_pretraining - INFO - Missing NDMI: 389/1491 (26.09%)
+2026-04-09 18:05:55,754 - data_quality_pretraining - INFO - Missing MSI: 389/1491 (26.09%)
+2026-04-09 18:05:55,754 - data_quality_pretraining - INFO - Missing precipitation_mm: 0/1491 (0.00%)
+2026-04-09 18:05:55,763 - data_quality_pretraining - INFO - Missing P30: 0/1491 (0.00%)
+2026-04-09 18:05:55,764 - data_quality_pretraining - INFO - Missing WSI: 0/1491 (0.00%)
+2026-04-09 18:05:55,765 - data_quality_pretraining - INFO - Missing WSI_source: 0/1491 (0.00%)
+2026-04-09 18:05:55,767 - data_quality_pretraining - INFO - WSI_source counts: {'full_observation': 1102, 'climate_fallback': 389}
+2026-04-09 18:05:55,776 - data_quality_pretraining - INFO - WSI stats: min=0.0000 p10=0.0422 p25=0.1468 p50=0.3172 p75=0.5268 p90=0.7007 max=1.0000 mean=0.3479
+2026-04-09 18:05:55,778 - data_quality_pretraining - INFO - WSI bins: {'low_0_0.2': 481, 'moderate_0.2_0.5': 587, 'high_0.5_0.75': 317, 'critical_0.75_1.0': 106}
+2026-04-09 18:05:55,780 - data_quality_pretraining - INFO - Inspeccionando windows: results\datasets\preprocessed\windows.npz
+2026-04-09 18:05:55,805 - data_quality_pretraining - INFO - windows.npz keys: ['X', 'y', 'end_dates', 'feature_cols', 'target_cols', 'window_pct_imputed_days', 'window_max_consecutive_imputed_days', 'rejected_nan_count', 'rejected_quality_count']
+2026-04-09 18:05:55,805 - data_quality_pretraining - INFO - windows[X].shape = (990, 30, 9)
+2026-04-09 18:05:55,813 - data_quality_pretraining - INFO - windows[y].shape = (990, 7, 1)
+2026-04-09 18:05:55,816 - data_quality_pretraining - INFO - windows[end_dates].shape = (990,)
+2026-04-09 18:05:55,817 - data_quality_pretraining - INFO - windows[feature_cols].shape = (9,)
+2026-04-09 18:05:55,818 - data_quality_pretraining - INFO - windows[target_cols].shape = (1,)
+2026-04-09 18:05:55,819 - data_quality_pretraining - INFO - windows[window_pct_imputed_days].shape = (990,)
+2026-04-09 18:05:55,820 - data_quality_pretraining - INFO - windows[window_max_consecutive_imputed_days].shape = (990,)
+2026-04-09 18:05:55,821 - data_quality_pretraining - INFO - windows[rejected_nan_count].shape = (1,)
+2026-04-09 18:05:55,821 - data_quality_pretraining - INFO - windows[rejected_quality_count].shape = (1,)
+2026-04-09 18:05:55,822 - data_quality_pretraining - INFO - Window counts: N_X=990 N_y=990
+2026-04-09 18:05:55,831 - data_quality_pretraining - INFO - window_pct_imputed_days stats: min=0.0000 p50=0.1333 p75=0.2333 p90=0.3000 max=0.3000 mean=0.1544
+2026-04-09 18:05:55,834 - data_quality_pretraining - INFO - window_max_consecutive_imputed_days stats: min=0.0 p50=2.0 p75=6.0 p90=7.0 max=7.0 mean=3.32
+2026-04-09 18:05:55,836 - data_quality_pretraining - INFO - Rejected windows (NaN): 38
+2026-04-09 18:05:55,836 - data_quality_pretraining - INFO - Rejected windows (quality thresholds): 427
+2026-04-09 18:05:55,844 - data_quality_pretraining - INFO - Split temporal (por end_dates): train=722 val=268 test=0
+2026-04-09 18:05:55,845 - data_quality_pretraining - INFO - Chequeo pre-entrenamiento completado.

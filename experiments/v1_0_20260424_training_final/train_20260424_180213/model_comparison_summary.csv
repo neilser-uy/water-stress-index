@@ -1,0 +1,8 @@
+Modelo,MAE_test,RMSE_test,Notas
+Persistencia,0.08072701096534729,0.10716229633901304,Baseline oficial
+Residual (alpha opt val=0.65),0.08224325627088547,0.11082442424247273,"Mejor red, aun sin superar baseline"
+Residual (alpha=1.0),0.08252044022083282,0.11100025584700457,Cerca del baseline
+Hibrido CNN1D+GRU Residual (principal),0.08287093043327332,0.11020330580611752,"Modelo principal de tesis; competitivo, no supera baseline global"
+Conv1D,0.11280612647533417,0.1394921942619807,No supera baseline
+Hibrido Conv1D+GRU,0.11967217177152634,0.15086507270875146,No supera baseline
+GRU,0.17496833205223083,0.20231905937521164,No supera baseline

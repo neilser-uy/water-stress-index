@@ -1,0 +1,24 @@
+2026-04-06 12:19:00,371 - data_quality_pretraining - INFO - Logging configurado: results\logs\data_quality_pretraining_20260406_121900.log
+2026-04-06 12:19:00,371 - data_quality_pretraining - INFO - Leyendo dataset: results\datasets\preprocessed\dataset_with_wsi.csv
+2026-04-06 12:19:00,425 - data_quality_pretraining - INFO - Filas dataset: 1491
+2026-04-06 12:19:00,427 - data_quality_pretraining - INFO - Missing date: 0/1491 (0.00%)
+2026-04-06 12:19:00,428 - data_quality_pretraining - INFO - Missing NDVI: 389/1491 (26.09%)
+2026-04-06 12:19:00,428 - data_quality_pretraining - INFO - Missing NDMI: 389/1491 (26.09%)
+2026-04-06 12:19:00,429 - data_quality_pretraining - INFO - Missing MSI: 389/1491 (26.09%)
+2026-04-06 12:19:00,431 - data_quality_pretraining - INFO - Missing precipitation_mm: 0/1491 (0.00%)
+2026-04-06 12:19:00,431 - data_quality_pretraining - INFO - Missing P30: 0/1491 (0.00%)
+2026-04-06 12:19:00,433 - data_quality_pretraining - INFO - Missing WSI: 0/1491 (0.00%)
+2026-04-06 12:19:00,434 - data_quality_pretraining - INFO - Missing WSI_source: 0/1491 (0.00%)
+2026-04-06 12:19:00,439 - data_quality_pretraining - INFO - WSI_source counts: {'full_observation': 1102, 'climate_fallback': 389}
+2026-04-06 12:19:00,447 - data_quality_pretraining - INFO - WSI stats: min=0.0000 p10=0.0422 p25=0.1468 p50=0.3172 p75=0.5268 p90=0.7007 max=1.0000 mean=0.3479
+2026-04-06 12:19:00,452 - data_quality_pretraining - INFO - WSI bins: {'low_0_0.2': 481, 'moderate_0.2_0.5': 587, 'high_0.5_0.75': 317, 'critical_0.75_1.0': 106}
+2026-04-06 12:19:00,453 - data_quality_pretraining - INFO - Inspeccionando windows: results\datasets\preprocessed\windows.npz
+2026-04-06 12:19:00,473 - data_quality_pretraining - INFO - windows.npz keys: ['X', 'y', 'end_dates', 'feature_cols', 'target_cols']
+2026-04-06 12:19:00,475 - data_quality_pretraining - INFO - windows[X].shape = (103, 30, 9)
+2026-04-06 12:19:00,476 - data_quality_pretraining - INFO - windows[y].shape = (103, 1, 1)
+2026-04-06 12:19:00,477 - data_quality_pretraining - INFO - windows[end_dates].shape = (103,)
+2026-04-06 12:19:00,478 - data_quality_pretraining - INFO - windows[feature_cols].shape = (9,)
+2026-04-06 12:19:00,479 - data_quality_pretraining - INFO - windows[target_cols].shape = (1,)
+2026-04-06 12:19:00,481 - data_quality_pretraining - INFO - Window counts: N_X=103 N_y=103
+2026-04-06 12:19:00,487 - data_quality_pretraining - INFO - Split temporal (por end_dates): train=103 val=0 test=0
+2026-04-06 12:19:00,487 - data_quality_pretraining - INFO - Chequeo pre-entrenamiento completado.

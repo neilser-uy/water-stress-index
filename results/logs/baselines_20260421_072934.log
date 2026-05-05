@@ -1,0 +1,16 @@
+2026-04-21 07:29:34,422 - baselines - INFO - Logging configurado para baselines
+2026-04-21 07:29:34,422 - baselines - INFO - Archivo de log: results\logs\baselines_20260421_072934.log
+2026-04-21 07:29:34,422 - baselines - INFO - ======================================================================
+2026-04-21 07:29:34,422 - baselines - INFO - EXPERIMENTO BASELINE v1.0 - CON WSI REAL
+2026-04-21 07:29:34,422 - baselines - INFO - ======================================================================
+2026-04-21 07:29:34,422 - baselines - INFO - Cargando windows.npz: results\datasets\preprocessed\windows.npz
+2026-04-21 07:29:34,422 - baselines - INFO - Cargando dataset con WSI real: results\datasets\preprocessed\dataset_with_wsi.csv
+2026-04-21 07:29:34,422 - baselines - INFO - Cargando scalers.pkl: results\datasets\preprocessed\scalers.pkl
+2026-04-21 07:29:34,466 - baselines - ERROR - Error durante ejecución:
+Traceback (most recent call last):
+  File "D:\Neilser\Tesis de Diploma\water-stress\scripts\baselines.py", line 372, in main
+    df_wsi, scaler_mean, scaler_scale) = load_windows_and_split(logger=logger)
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Neilser\Tesis de Diploma\water-stress\scripts\baselines.py", line 104, in load_windows_and_split
+    raise KeyError(
+KeyError: "Scaler para WSI no encontrado. Claves disponibles: ['NDVI', 'GNDVI', 'EVI', 'SAVI', 'NDMI', 'MSI', 'NDWI_McFeeters', 'NBR', 'precipitation_mm']"
