@@ -1,0 +1,29 @@
+.git
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+.venv/
+venv/
+pipenv-*.lock
+*.sqlite3
+*.db
+
+# Datos grandes y resultados que no deben copiarse
+data/
+experiments/
+results/
+logs/
+
+# Secretos
+secret/
+*.json
+
+# IDE files
+.vscode/
+.idea/
+
+# OS files
+desktop.ini

@@ -74,6 +74,11 @@ class ForecastResult:
     execution_timestamp: str
     execution_date: str = ""
     gee_status: str = "unknown"
+    trailing_fill_info: dict = None
+    window_start: str = ""
+    window_end: str = ""
+    window_filled_counts: dict = None
+    gee_download_range: tuple[str, str] | None = None
     
     def to_dict(self) -> dict:
         return {
@@ -89,6 +94,11 @@ class ForecastResult:
             "data_quality": self.data_quality,
             "precip_source": self.precip_source,
             "gee_download_status": self.gee_status,
+            "gee_download_range": self.gee_download_range,
+            "trailing_fill_info": self.trailing_fill_info,
+            "window_start": self.window_start,
+            "window_end": self.window_end,
+            "window_filled_counts": self.window_filled_counts,
         }
 
 
@@ -476,6 +486,20 @@ class V1RealtimeInferenceEngine:
                 key_path=self.gee_key_path,
             )
             logger.info(f"GEE descargado: {len(gee_df)} filas")
+            # Guardar rango de fechas descargado por GEE para diagnóstico
+            try:
+                if len(gee_df) > 0 and "date" in gee_df.columns:
+                    dates = pd.to_datetime(gee_df["date"], errors="coerce")
+                    min_d = dates.min()
+                    max_d = dates.max()
+                    if pd.notna(min_d) and pd.notna(max_d):
+                        self._gee_download_range = (min_d.strftime("%Y-%m-%d"), max_d.strftime("%Y-%m-%d"))
+                    else:
+                        self._gee_download_range = None
+                else:
+                    self._gee_download_range = None
+            except Exception:
+                self._gee_download_range = None
             return gee_df
         except Exception as e:
             logger.error(f"Error descargando GEE: {e}")
@@ -536,34 +560,49 @@ class V1RealtimeInferenceEngine:
         
         logger.info(f"Rango combinado: {combined['date'].min()} a {combined['date'].max()}")
         
-        # Aplicar Whittaker a cada feature
+        # Aplicar Whittaker a cada feature y recopilar diagnósticos de imputación
+        self._combined_imputation_info = {}
         for col in self.feature_cols:
             if col not in combined.columns:
                 logger.warning(f"Columna {col} no encontrada, omitiendo")
                 continue
-            
-            vals = combined[col].values.astype(float)
-            vals_filled, large_gaps = _whittaker_interpolate(
-                vals, 
-                lam=self.whittaker_lam,
-                max_gap_days=self.max_gap_days
-            )
-            combined[col] = vals_filled
-            
-            n_large_gaps = large_gaps.sum()
-            if n_large_gaps > 0:
-                logger.warning(f"{col}: {n_large_gaps} huecos > {self.max_gap_days}d no interpolados")
 
-            # Rellenar hueco del borde derecho si el tramo final quedó corto
-            vals_filled, trailing_gap = _fill_trailing_gap_with_kalman(
-                combined[col].values,
+            orig_vals = combined[col].values.astype(float).copy()
+            vals = orig_vals.copy()
+            vals_filled, large_gaps = _whittaker_interpolate(
+                vals,
+                lam=self.whittaker_lam,
                 max_gap_days=self.max_gap_days,
             )
             combined[col] = vals_filled
+
+            n_large_gaps = int(large_gaps.sum())
+            if n_large_gaps > 0:
+                logger.warning(f"{col}: {n_large_gaps} huecos > {self.max_gap_days}d no interpolados")
+
+            # Contar cuántos valores fueron rellenados por Whittaker
+            try:
+                num_filled_whittaker = int(((np.isnan(orig_vals)) & (~np.isnan(vals_filled))).sum())
+            except Exception:
+                num_filled_whittaker = 0
+
+            # Rellenar hueco del borde derecho si el tramo final quedó corto
+            vals_post_kalman, trailing_gap = _fill_trailing_gap_with_kalman(
+                combined[col].values,
+                max_gap_days=self.max_gap_days,
+            )
+            combined[col] = vals_post_kalman
+
+            num_filled_trailing = 0
             if trailing_gap > 0:
                 if trailing_gap <= self.max_gap_days:
                     logger.info(f"{col}: tramo final de {trailing_gap} días rellenado con extrapolación local")
                     self._last_trailing_fill_info[col] = trailing_gap
+                    # contar posiciones del trailing que quedaron rellenadas
+                    try:
+                        num_filled_trailing = int(((np.isnan(orig_vals)) & (~np.isnan(vals_post_kalman))).sum()) - num_filled_whittaker
+                    except Exception:
+                        num_filled_trailing = 0
                 else:
                     # Intentar rellenado agresivo si está dentro del techo configurable
                     if trailing_gap <= self.trailing_fill_ceiling:
@@ -575,8 +614,19 @@ class V1RealtimeInferenceEngine:
                         combined[col] = vals_aggr
                         logger.warning(f"{col}: tramo final de {trailing_gap} días rellenado agresivamente (ceiling={self.trailing_fill_ceiling})")
                         self._last_trailing_fill_info[col] = aggr_gap
+                        try:
+                            num_filled_trailing = int(((np.isnan(orig_vals)) & (~np.isnan(vals_aggr))).sum()) - num_filled_whittaker
+                        except Exception:
+                            num_filled_trailing = 0
                     else:
                         logger.warning(f"{col}: tramo final de {trailing_gap} días sigue sin poder extrapolarse")
+
+            # Guardar info de imputación por columna
+            self._combined_imputation_info[col] = {
+                'num_filled_whittaker': int(num_filled_whittaker),
+                'num_filled_trailing': int(num_filled_trailing),
+                'num_large_gaps': int(n_large_gaps),
+            }
         
         # Aplicar StandardScaler usando stats históricos
         for col in self.feature_cols:
@@ -746,9 +796,9 @@ class V1RealtimeInferenceEngine:
             (start_date + timedelta(days=i)).strftime("%Y-%m-%d")
             for i in range(self.horizon)
         ]
-        # Confianza basada en la última fecha observada real del histórico (no en valores extrapolados)
-        last_hist_date = pd.Timestamp(hist_df["date"].max()) if len(hist_df) > 0 else start_date - timedelta(days=1)
-        days_since_last_data = (run_date_normalized - last_hist_date).days
+        # Confianza basada en la última fecha observada real usada en la ventana (last_valid_date)
+        last_hist_date = pd.Timestamp(last_valid_date)
+        days_since_last_data = int((run_date_normalized - last_hist_date).days)
 
         # Si aplicamos rellenado agresivo, bajar aún más la confianza y anotar cuáles features
         aggressive_applied = len(self._last_trailing_fill_info) > 0
@@ -771,7 +821,19 @@ class V1RealtimeInferenceEngine:
             data_quality += f"; rellenado agresivo aplicado en: {filled_features}"
         
         logger.info(f"Predicción completada - Confianza: {confidence}")
-        
+        # Preparar info adicional para salida
+        window_end = pd.Timestamp(last_valid_date)
+        window_start = window_end - timedelta(days=self.input_len - 1)
+
+        window_filled_counts = None
+        try:
+            window_filled_counts = {
+                k: int(v.get('num_filled_whittaker', 0) + v.get('num_filled_trailing', 0))
+                for k, v in (getattr(self, '_combined_imputation_info', {}) or {}).items()
+            }
+        except Exception:
+            window_filled_counts = None
+
         return ForecastResult(
             forecast_dates=forecast_dates,
             wsi_forecast=forecast,
@@ -785,6 +847,11 @@ class V1RealtimeInferenceEngine:
             execution_timestamp=datetime.now().isoformat(),
             execution_date=run_date_normalized.strftime("%Y-%m-%d"),
             gee_status="success" if gee_df is not None else "failed_using_historical",
+            trailing_fill_info=getattr(self, '_last_trailing_fill_info', {}),
+            window_start=window_start.strftime("%Y-%m-%d"),
+            window_end=window_end.strftime("%Y-%m-%d"),
+            window_filled_counts=window_filled_counts,
+            gee_download_range=getattr(self, '_gee_download_range', None),
         )
     
     def forecast_and_save(
