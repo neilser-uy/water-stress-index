@@ -15,6 +15,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from src.pipeline.augmentation_v2 import AugmentationV2Config, augment_dual_inputs
+from src.utils.mlflow_tracking import log_artifacts, log_metrics, start_run
 
 
 def parse_args() -> argparse.Namespace:
@@ -281,6 +282,46 @@ def main() -> int:
     }
     summary_path = run_dir / "training_summary.json"
     summary_path.write_text(json.dumps(summary, indent=2, ensure_ascii=True), encoding="utf-8")
+
+    final_metrics: dict[str, float] = {}
+    for metric_name in ["loss", "mae", "val_loss", "val_mae"]:
+        if metric_name in history_df.columns:
+            series = history_df[metric_name].dropna()
+            if len(series) > 0:
+                final_metrics[f"final_{metric_name}"] = float(series.iloc[-1])
+                final_metrics[f"best_{metric_name}"] = float(series.min())
+
+    project_root = Path(__file__).resolve().parents[1]
+    with start_run(
+        project_root=project_root,
+        experiment_name="water-stress-training-v2",
+        run_name=f"train_v2_{run_ts}",
+        params={
+            "windows_npz": str(windows_path.as_posix()),
+            "epochs_requested": args.epochs,
+            "batch_size": args.batch_size,
+            "learning_rate": args.learning_rate,
+            "augmentation_enabled": not args.no_augmentation,
+            "dropout": args.dropout,
+            "gru_units": args.gru_units,
+            "seed": args.seed,
+            "horizon": int(y_train.shape[1]),
+            "train_samples": int(x_train_a.shape[0]),
+            "val_samples": int(x_val_a.shape[0]),
+            "input_len": int(x_train_a.shape[1]),
+            "feature_dim": int(x_train_a.shape[2]),
+        },
+        tags={
+            "project": "water-stress",
+            "pipeline": "v2_dual_input",
+            "model_family": "cnn1d_lstm_gru",
+        },
+    ):
+        log_metrics(final_metrics)
+        log_artifacts(
+            [model_path, history_csv, history_json, summary_path],
+            artifact_path="training_outputs",
+        )
 
     print("Entrenamiento v2 completado")
     print(f"Modelo: {model_path}")

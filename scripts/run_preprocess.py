@@ -32,6 +32,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from src.pipeline.preprocess import make_time_windows_with_quality, save_npz
 from src.pipeline.target import add_wsi_target
+from src.utils.mlflow_tracking import log_artifacts, log_metrics, start_run
 
 
 DEFAULT_FEATURE_COLS = [
@@ -460,6 +461,85 @@ def main() -> int:
         rejected_quality_count=window_meta['rejected_quality_count'],
         rejected_invalid_day_count=window_meta['rejected_invalid_day_count'],
     )
+
+    preprocess_summary = {
+        'input_csv': str(input_csv.as_posix()),
+        'output_dir': str(output_dir.as_posix()),
+        'rows_total': int(len(df)),
+        'rows_train': int(len(df_train)),
+        'rows_val': int(len(df_val)),
+        'rows_test': int(len(df_test)),
+        'windows_x_shape_0': int(X.shape[0]),
+        'windows_x_shape_1': int(X.shape[1]) if X.ndim >= 2 else 0,
+        'windows_x_shape_2': int(X.shape[2]) if X.ndim >= 3 else 0,
+        'windows_y_shape_0': int(y.shape[0]),
+        'windows_y_shape_1': int(y.shape[1]) if y.ndim >= 2 else 0,
+        'windows_y_shape_2': int(y.shape[2]) if y.ndim >= 3 else 0,
+        'feature_cols': len(args.feature_cols),
+        'target_cols': len(args.target_cols),
+        'feature_impute_limit': args.feature_impute_limit,
+        'max_imputed_days_ratio': args.max_imputed_days_ratio,
+        'max_consecutive_imputed_days': args.max_consecutive_imputed_days,
+        'rejected_nan_total': int(rejected_nan_total),
+        'rejected_quality_total': int(rejected_quality_total),
+        'rejected_invalid_day_total': int(rejected_invalid_day_total),
+    }
+
+    preprocess_summary_path = output_dir / 'preprocess_summary.json'
+    preprocess_summary_path.write_text(json.dumps(preprocess_summary, indent=2, ensure_ascii=True), encoding='utf-8')
+
+    project_root = Path(__file__).resolve().parents[1]
+    with start_run(
+        project_root=project_root,
+        experiment_name='water-stress-preprocess',
+        run_name=f'preprocess_{datetime.now().strftime("%Y%m%d_%H%M%S")}',
+        params={
+            'input_csv': str(input_csv.as_posix()),
+            'output_dir': str(output_dir.as_posix()),
+            'input_len': args.input_len,
+            'pred_len': args.pred_len,
+            'step': args.step,
+            'train_end': args.train_end,
+            'val_end': args.val_end,
+            'feature_impute_limit': args.feature_impute_limit,
+            'max_imputed_days_ratio': args.max_imputed_days_ratio,
+            'max_consecutive_imputed_days': args.max_consecutive_imputed_days,
+            'seasonal_window_days': args.seasonal_window_days,
+            'seasonal_fallback_window_days': args.seasonal_fallback_window_days,
+            'seasonal_min_samples': args.seasonal_min_samples,
+            'precip_window_days': args.precip_window_days,
+            'p_low': args.p_low,
+            'p_high': args.p_high,
+            'gamma': args.gamma,
+            'delta': args.delta,
+            'deficit_scale': args.deficit_scale,
+            'lambda_excess': args.lambda_excess,
+            'alpha': args.alpha,
+            'ndmi_weight': args.ndmi_weight,
+            'msi_weight': args.msi_weight,
+            'ndvi_weight': args.ndvi_weight,
+            'target_max_reconstruction_gap_days': args.target_max_reconstruction_gap_days,
+        },
+        tags={
+            'project': 'water-stress',
+            'pipeline': 'preprocess_v1',
+        },
+    ):
+        log_metrics({
+            'rows_total': int(len(df)),
+            'rows_train': int(len(df_train)),
+            'rows_val': int(len(df_val)),
+            'rows_test': int(len(df_test)),
+            'windows_x': int(X.shape[0]),
+            'windows_y': int(y.shape[0]),
+            'rejected_nan_total': int(rejected_nan_total),
+            'rejected_quality_total': int(rejected_quality_total),
+            'rejected_invalid_day_total': int(rejected_invalid_day_total),
+        })
+        log_artifacts(
+            [wsi_csv, standardized_csv, windows_path, output_dir / 'scalers.pkl', output_dir / 'scaler_stats.json', preprocess_summary_path],
+            artifact_path='preprocess_outputs',
+        )
 
     logger.info('Ventanas generadas correctamente: X%s, y%s', X.shape, y.shape)
     logger.info('Preprocesamiento completado.')

@@ -3,3 +3,12 @@ desktop.ini
 
 # Ignore Google Cloud service account key files
 water-stress-476720-ee67450e54ad.json
+
+# Ignore generated local backups and MLflow tracking outputs
+backups/
+results/mlruns/
+mlruns/
+
+# Python cache and Word documents
+__pycache__/
+*.docx

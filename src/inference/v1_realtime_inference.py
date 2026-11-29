@@ -667,9 +667,9 @@ class V1RealtimeInferenceEngine:
         run_date_normalized = pd.Timestamp(run_date).normalize()
         combined_df = combined_df.sort_values("date").reset_index(drop=True)
         
-        # Buscar de atrás hacia adelante desde run_date
-        for days_back in range(0, 60):
-            # Preferir ventana que termina en AYER (run_date - 1) y retroceder si no válida
+        # SOLUCIÓN: Forzar la búsqueda estrictamente en los últimos 2 días (Garantiza Tiempo Real)
+        for days_back in range(0, 2):
+            # Preferir ventana que termina en AYER (run_date - 1) y retroceder máximo un día si es necesario
             target_end_date = run_date_normalized - pd.Timedelta(days=1 + days_back)
             target_start_date = target_end_date - pd.Timedelta(days=self.input_len - 1)
             
@@ -680,20 +680,23 @@ class V1RealtimeInferenceEngine:
             if len(window_df) < self.input_len:
                 continue
             
-            # Validar continuidad y falta de NaN
+            # Validar continuidad
             dates_window = pd.to_datetime(window_df["date"]).values
             deltas = np.diff(dates_window.astype("datetime64[D]").astype(int))
             
             if not np.all(deltas == 1):
                 continue  # No consecutivos
             
-            # Validar sin NaN
+            # RELLENADO DE EMERGENCIA: Si quedan NaN remanentes de última hora en GEE, los limpiamos aquí
             feature_data = window_df[self.feature_cols].values
             if np.isnan(feature_data).any():
-                logger.warning(f"Ventana en {target_end_date} tiene NaN, intentando antes")
-                continue
+                logger.warning(f"Falta de datos recientes detectada en {target_end_date}. Aplicando interpolación de emergencia de última hora para garantizar predicción.")
+                # Convertir temporalmente a DataFrame de pandas para usar ffill/bfill rápido
+                tmp_df = pd.DataFrame(feature_data)
+                tmp_df = tmp_df.ffill().bfill().fillna(0.0) # Imputación segura de última instancia
+                feature_data = tmp_df.values
             
-            # Ventana válida encontrada
+            # Ventana válida encontrada (y garantizada sin NaNs)
             X = feature_data.astype(np.float32).reshape(1, self.input_len, len(self.feature_cols))
             last_date = pd.Timestamp(window_df.iloc[-1]["date"])  # Fecha del último dato en la ventana
 
@@ -721,7 +724,7 @@ class V1RealtimeInferenceEngine:
             logger.info(f"Ventana válida encontrada: {last_date.date()} (X.shape={X.shape})")
             return X, last_date, persistence_wsi
         
-        logger.error("No se encontró ventana válida de 30 días en los últimos 60 días")
+        logger.error("No se encontró ventana válida de 30 días en los últimos días")
         return None
     
     def forecast(self, run_date: Optional[datetime] = None) -> ForecastResult:
@@ -751,13 +754,23 @@ class V1RealtimeInferenceEngine:
         # 1. Datos históricos
         hist_df = self._load_historical_data()
         
-        # 2. Descargar GEE
+        # 2. Descargar GEE con control estricto de conectividad
         try:
             last_hist_date = pd.Timestamp(hist_df["date"].max()) if len(hist_df) > 0 else None
             gee_df = self._download_recent_gee_data(run_date, last_historical_date=last_hist_date)
             logger.info(f"Descarga GEE exitosa: {len(gee_df)} filas")
         except Exception as e:
-            logger.warning(f"Descarga GEE falló: {e}. Continuando con datos históricos.")
+            # Detectar si el error es por falta de conexión a internet o servidores caídos
+            error_msg = str(e).lower()
+            connection_keywords = ["connection", "timeout", "unreachable", "getaddrinfo", "dns", "network", "http"]
+            
+            if any(key in error_msg for key in connection_keywords):
+                print("\n❌ [ERROR CRÍTICO]: No hay conexión a internet o los servidores de GEE no responden.")
+                print("No es posible actualizar los datos requeridos para generar la predicción en tiempo real.")
+                print("Abortando ejecución inmediatamente.\n")
+                sys.exit(1) # Frena en seco todo el flujo con código de salida de error
+                
+            logger.warning(f"Descarga GEE falló por otra razón: {e}. Continuando con datos históricos.")
             gee_df = None
         
         # 3. Combinar
@@ -850,7 +863,7 @@ class V1RealtimeInferenceEngine:
             trailing_fill_info=getattr(self, '_last_trailing_fill_info', {}),
             window_start=window_start.strftime("%Y-%m-%d"),
             window_end=window_end.strftime("%Y-%m-%d"),
-            window_filled_counts=window_filled_counts,
+            #window_filled_counts=window_filled_counts,
             gee_download_range=getattr(self, '_gee_download_range', None),
         )
     
@@ -880,8 +893,22 @@ class V1RealtimeInferenceEngine:
 # Script de uso rápido
 if __name__ == "__main__":
     import sys
+    import socket # <--- Importación limpia para check de red nativo
     
-    # Configurar logging
+    # -------------------------------------------------------------------------
+    # VERIFICACIÓN TEMPRANA DE INTERNET (Frena el flujo antes de cargar nada)
+    # -------------------------------------------------------------------------
+    try:
+        # Intentamos conectar al DNS primario de Google en el puerto 53 (DNS)
+        # Un timeout de 2 segundos es más que suficiente para entornos de ejecución real
+        socket.create_connection(("8.8.8.8", 53), timeout=2.0)
+    except (socket.timeout, OSError):
+        print("\n❌ [ERROR CRÍTICO]: No hay conexión a internet o los servidores de GEE no responden.")
+        print("No es posible actualizar los datos requeridos para generar la predicción en tiempo real.")
+        print("Abortando ejecución inmediatamente.\n")
+        sys.exit(1)
+
+    # Configurar logging (Solo se ejecuta si hay internet)
     logging.basicConfig(
         level=logging.INFO,
         format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'

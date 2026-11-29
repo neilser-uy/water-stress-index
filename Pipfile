@@ -20,6 +20,8 @@ geopandas = "*"
 python-dotenv = "*"
 requests = "*"
 tensorflow = "==2.17.1"
+mlflow = "*"
+cryptography = "*"
 
 [dev-packages]
 
