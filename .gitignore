@@ -12,3 +12,6 @@ mlruns/
 # Python cache and Word documents
 __pycache__/
 *.docx
+
+# Environment variables
+.env
